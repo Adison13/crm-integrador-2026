@@ -125,6 +125,7 @@ public class OportunidadeServico {
     public OportunidadeDto ganhar(UUID id, Recorte recorte) {
         Oportunidade o = buscarAberta(id, recorte);
         o.ganhar(recorte.usuarioId());
+        empresas.buscarPorId(o.getEmpresaId()).ifPresent(e -> e.tornarClienteAtivo(recorte.usuarioId()));
         publicar("crm.oportunidade.ganha", recorte.usuarioId(), dadosGanha(o));
         return dto(o);
     }
@@ -133,6 +134,7 @@ public class OportunidadeServico {
     public OportunidadeDto perder(UUID id, PerderOportunidade d, Recorte recorte) {
         Oportunidade o = buscarAberta(id, recorte);
         o.perder(d.motivo().strip(), recorte.usuarioId());
+        eventos.publishEvent(new OportunidadePerdida(o.getId(), o.getMotivoPerda(), recorte.usuarioId()));
         return dto(o);
     }
 

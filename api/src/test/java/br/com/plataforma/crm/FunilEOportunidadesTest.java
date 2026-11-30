@@ -177,6 +177,13 @@ class FunilEOportunidadesTest extends BaseIntegracao {
                 .andExpect(jsonPath("$.data.fechadaEm").isNotEmpty());
         verify(rabbit).convertAndSend(eq("crm.eventos"), eq("crm.oportunidade.ganha"), any(Object.class));
 
+        String empresa = JsonPath.read(mvc.perform(get(OPORTUNIDADES + "/" + id).with(pessoa(tenant, vendedor, List.of(), TUDO)))
+                .andReturn().getResponse().getContentAsString(), "$.data.empresaId");
+        mvc.perform(get("/api/crm/empresas/" + empresa).with(pessoa(tenant, vendedor, List.of(), "crm.empresa.ver")))
+                .andExpect(jsonPath("$.data.statusComercial").value("cliente_ativo"));
+        mvc.perform(get("/api/crm/prospeccao").with(pessoa(tenant, vendedor, List.of(), "crm.prospeccao.ver")))
+                .andExpect(jsonPath("$.data.total").value(0));
+
         mvc.perform(post(OPORTUNIDADES + "/" + id + "/perder").with(pessoa(tenant, vendedor, List.of(), TUDO))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"motivo\":\"Preço\"}"))
                 .andExpect(status().isConflict())
@@ -200,6 +207,12 @@ class FunilEOportunidadesTest extends BaseIntegracao {
                 .andExpect(jsonPath("$.data.status").value("perdida"))
                 .andExpect(jsonPath("$.data.motivoPerda").value("Já possui fornecedor"));
         verify(rabbit, never()).convertAndSend(eq("crm.eventos"), eq("crm.oportunidade.ganha"), any(Object.class));
+
+        mvc.perform(get(OPORTUNIDADES + "/" + id + "/objecoes").with(pessoa(tenant, vendedor, List.of(), TUDO)))
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].motivo").value("Já possui fornecedor"));
+        mvc.perform(get("/api/crm/objecoes/frequentes").with(pessoa(tenant, vendedor, List.of(), TUDO)))
+                .andExpect(jsonPath("$.data[0].motivo").value("já possui fornecedor"));
     }
 
     @Test

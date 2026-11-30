@@ -32,6 +32,7 @@ public class Empresa implements Persistable<UUID> {
 
     public static final String LEAD = "lead";
     public static final String PROSPECT = "prospect";
+    public static final String CLIENTE_ATIVO = "cliente_ativo";
     static final String STATUS_INICIAL = LEAD;
 
     @Id
@@ -142,6 +143,15 @@ public class Empresa implements Persistable<UUID> {
     public void avancarParaProspect(UUID usuario) {
         if (LEAD.equals(statusComercial)) {
             statusComercial = PROSPECT;
+            atualizadoEm = OffsetDateTime.now(ZoneOffset.UTC);
+            atualizadoPor = usuario;
+        }
+    }
+
+    /** Venda ganha torna a empresa cliente ativo, inclusive a inativa que voltou a comprar. */
+    public void tornarClienteAtivo(UUID usuario) {
+        if (!CLIENTE_ATIVO.equals(statusComercial)) {
+            statusComercial = CLIENTE_ATIVO;
             atualizadoEm = OffsetDateTime.now(ZoneOffset.UTC);
             atualizadoPor = usuario;
         }
