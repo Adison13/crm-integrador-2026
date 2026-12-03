@@ -61,6 +61,12 @@ public class TratadorDeErros {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Resposta.falha(e.getMessage()));
     }
 
+    /** Dependência externa fora do ar: o usuário segue sem ela (ex.: cadastro manual sem a Receita). */
+    @ExceptionHandler(IndisponivelException.class)
+    ResponseEntity<Resposta<Void>> indisponivel(IndisponivelException e) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Resposta.falha(e.getMessage()));
+    }
+
     @ExceptionHandler(CampoInvalidoException.class)
     ResponseEntity<Resposta<Void>> campoInvalido(CampoInvalidoException e) {
         ErroCampo erro = new ErroCampo(e.getCampo(), e.getCodigo(), e.getMessage());

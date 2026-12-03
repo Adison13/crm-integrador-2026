@@ -5,6 +5,10 @@ server:
 modulo:
   codigo: crm
 
+crm:
+  brasilapi:
+    url: ${BRASILAPI_URL:https://brasilapi.com.br/api/cnpj/v1}
+
 spring:
   application:
     name: crm
